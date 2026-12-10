@@ -1,0 +1,41 @@
+# A push to the deploy branch asks the production box to update itself. The box
+# works out which services the push changed, builds them, and swaps them in one
+# at a time, rolling a service back if it fails to stay up. This job only holds
+# the connection open so the box's log and result appear here.
+#
+# Repo secrets:
+#   DEPLOY_SSH_KEY      private key whose public half the box pins to this repo
+#   DEPLOY_HOST         user@address of the box
+#   DEPLOY_KNOWN_HOSTS  the box's host key line(s), so the connection is verified
+name: Deploy to production
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Deploy on the box
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \
+              "$HOST" deploy
