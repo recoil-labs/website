@@ -59,6 +59,22 @@ export const PRODUCTS: Product[] = [
     href: 'https://civicos.ng/',
   },
   {
+    name: 'Tunvoice',
+    status: { label: 'Live in beta', tone: 'accent' },
+    tagline: 'Your content, in the language they understand best.',
+    body: 'AI dubbing between English, French and African languages, reviewed line by line by native speakers.',
+    tags: ['Dubbing', 'Localization', 'AI'],
+    href: 'https://www.tunvoice.com/',
+  },
+  {
+    name: 'agentspend',
+    status: { label: 'Live product', tone: 'accent' },
+    tagline: 'What your coding agents cost, and what it produced.',
+    body: 'Claude Code spend per developer, repo and pull request, linked to what shipped and what was reverted.',
+    tags: ['Developers', 'Cost tracking', 'AI'],
+    href: 'https://agentspend.recoillabs.org/',
+  },
+  {
     name: 'Redline',
     status: { label: 'In development', tone: 'neutral' },
     tagline: 'Agents propose, you dispose.',
